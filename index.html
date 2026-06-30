@@ -3,766 +3,657 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expedia价格计算器</title>
+    <title>Expedia价格计算器 v2</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
         }
-
         .container {
-            max-width: 900px;
+            max-width: 960px;
             margin: 0 auto;
             background: white;
             border-radius: 16px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             overflow: hidden;
         }
-
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             padding: 30px;
             text-align: center;
         }
-
-        .header h1 {
-            font-size: 28px;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .section {
-            margin-bottom: 30px;
-        }
-
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .content { padding: 30px; }
+        .section { margin-bottom: 30px; }
         .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 15px;
-            padding-bottom: 8px;
+            font-size: 18px; font-weight: 600; color: #333;
+            margin-bottom: 15px; padding-bottom: 8px;
             border-bottom: 2px solid #667eea;
         }
-
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
         }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 14px; font-weight: 500; color: #555; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            padding: 10px 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; transition: all 0.3s;
         }
-
-        .form-group label {
-            font-size: 14px;
-            font-weight: 500;
-            color: #555;
-            margin-bottom: 6px;
-        }
-
-        .form-group input,
-        .form-group select {
-            padding: 10px 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: #667eea;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
+        .formula-hint { font-size: 12px; color: #888; margin-top: 4px; font-style: italic; }
 
-        /* 房价计划卡片 */
-        .rate-plan-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
+        .core-config {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 25px; border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .core-config .section-title { color: white; border-bottom-color: rgba(255,255,255,0.3); }
+        .core-config .form-group label { color: rgba(255,255,255,0.9); }
+        .core-config .form-group input {
+            background: rgba(255,255,255,0.95); border-color: transparent;
+            font-size: 18px; font-weight: 600; color: #333;
+        }
+        .core-config .formula-hint { color: rgba(255,255,255,0.8); }
+        .calculated-output {
+            background: rgba(255,255,255,0.16);
+            border: 2px dashed rgba(255,255,255,0.55);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .calculated-output::after {
+            content: '自动计算';
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.85);
+            background: rgba(255,255,255,0.18);
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-left: 8px;
         }
 
+        .rate-plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
         .rate-plan-card {
-            background: #f8f9fa;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 15px;
-            transition: all 0.3s;
+            background: #f8f9fa; border: 2px solid #e0e0e0;
+            border-radius: 12px; padding: 15px; text-align: center;
+            cursor: pointer; transition: all 0.3s;
         }
-
-        .rate-plan-card:hover {
-            border-color: #667eea;
+        .rate-plan-card:hover { border-color: #667eea; }
+        .rate-plan-card.active {
+            border-color: #667eea; background: #eef2ff;
             box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
         }
-
-        .rate-plan-card h3 {
-            font-size: 14px;
-            color: #667eea;
-            margin-bottom: 10px;
-            font-weight: 600;
+        .rate-plan-card h3 { font-size: 14px; color: #667eea; margin-bottom: 5px; }
+        .rate-plan-card .discount-badge {
+            display: inline-block; background: #667eea; color: white;
+            padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600;
+            margin-bottom: 8px;
         }
-
-        .rate-plan-card input {
-            width: 100%;
-            padding: 8px;
+        .rate-plan-card .discount-input-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .rate-plan-card .discount-input-row input {
+            width: 70px;
+            padding: 6px 8px;
             border: 2px solid #e0e0e0;
             border-radius: 6px;
             font-size: 14px;
             text-align: center;
         }
-
-        /* 核心配置模块 */
-        .core-config {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        .rate-plan-card .discount-input-row input:focus {
+            outline: none;
+            border-color: #667eea;
         }
 
-        .core-config .section-title {
-            color: white;
-            border-bottom-color: rgba(255,255,255,0.3);
+        .promo-category {
+            margin-bottom: 14px;
         }
-
-        .core-config .form-group label {
-            color: rgba(255,255,255,0.9);
-        }
-
-        .core-config .form-group input {
-            background: rgba(255,255,255,0.95);
-            border-color: transparent;
-            font-size: 18px;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .core-config .formula-hint {
-            color: rgba(255,255,255,0.8);
-        }
-
-        /* 核心结果卡片 */
-        .core-results-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .core-result-card {
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            border-left: 5px solid #ff6b6b;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.2);
-        }
-
-        .core-result-card .label {
+        .promo-category-title {
             font-size: 13px;
-            color: #666;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        .core-result-card .value {
-            font-size: 24px;
             font-weight: 700;
-            color: #ff6b6b;
-        }
-
-        /* 房价计划结果表格 */
-        .plan-results {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 15px;
-        }
-
-        .plan-results h3 {
-            font-size: 16px;
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .plan-result-row {
-            display: grid;
-            grid-template-columns: 1.5fr repeat(4, 1fr);
-            gap: 10px;
-            padding: 12px;
-            background: white;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        .plan-result-row.header {
-            background: #667eea;
-            color: white;
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .plan-result-row .plan-name {
-            font-weight: 600;
             color: #667eea;
+            margin: 8px 0 8px;
         }
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 8px;
+        }
+        .promo-item {
+            display: grid; grid-template-columns: auto 1fr 62px auto;
+            gap: 8px; align-items: center;
+            padding: 8px 10px; background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .promo-item .promo-name { font-size: 13px; font-weight: 500; color: #333; }
+        .promo-item input[type="number"] {
+            width: 62px; padding: 5px 6px; border: 2px solid #e0e0e0;
+            border-radius: 6px; font-size: 13px; text-align: center;
+        }
+        .promo-item input[type="number"]:focus { outline: none; border-color: #667eea; }
 
-        .plan-result-row .metric {
-            text-align: center;
-            font-weight: 600;
+        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: 0.3s; border-radius: 22px;
         }
-
-        .plan-result-row .metric.profit {
-            color: #ff6b6b;
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: white;
+            transition: 0.3s; border-radius: 50%;
         }
-
-        .plan-result-row .metric.margin {
-            color: #ff6b6b;
-            font-size: 15px;
-        }
-
-        /* 过程指标 */
-        .secondary-metrics {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 20px;
-            opacity: 0.7;
-        }
-
-        .secondary-metrics h3 {
-            font-size: 14px;
-            color: #999;
-            margin-bottom: 15px;
-        }
-
-        .secondary-metric-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #e0e0e0;
-            color: #888;
-        }
+        input:checked + .slider { background-color: #667eea; }
+        input:checked + .slider:before { transform: translateX(22px); }
 
         .switch-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 8px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 15px; background: #f8f9fa; border-radius: 8px;
         }
 
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 24px;
+        .core-results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .core-result-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-left: 5px solid #ff6b6b; padding: 20px; border-radius: 12px;
         }
+        .core-result-card .label { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .core-result-card .value { font-size: 24px; font-weight: 700; color: #ff6b6b; }
 
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
+        .plan-results { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-top: 15px; }
+        .plan-results h3 { font-size: 16px; margin-bottom: 15px; color: #333; }
+        .plan-result-row {
+            display: grid; grid-template-columns: 1.5fr repeat(4, 1fr);
+            gap: 10px; padding: 12px; background: white;
+            border-radius: 8px; margin-bottom: 8px; align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer;
         }
+        .plan-result-row.header-row {
+            background: #667eea; color: white; font-weight: 600;
+            font-size: 13px; cursor: default;
+        }
+        .plan-result-row .plan-name { font-weight: 600; color: #667eea; }
+        .plan-result-row .metric { text-align: center; font-weight: 600; }
 
-        .slider {
-            position: absolute;
+        .detail-section { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-top: 15px; }
+        .detail-section summary {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
             cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: 0.4s;
-            border-radius: 24px;
+            list-style-position: inside;
         }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: 0.4s;
-            border-radius: 50%;
+        .detail-section summary span { font-size: 12px; color: #888; font-weight: 400; margin-left: 8px; }
+        .detail-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #e8e8e8; font-size: 14px;
         }
-
-        input:checked + .slider {
-            background-color: #667eea;
+        .detail-row .step-label { color: #555; }
+        .detail-row .step-formula { color: #888; font-size: 12px; margin-top: 2px; }
+        .detail-row .step-value { font-weight: 600; color: #333; white-space: nowrap; }
+        .detail-row.highlight {
+            background: #eef2ff; margin: 5px -20px; padding: 12px 20px;
+            border-radius: 6px; border-bottom: none;
         }
-
-        input:checked + .slider:before {
-            transform: translateX(26px);
-        }
-
-        .formula-hint {
-            font-size: 12px;
-            color: #888;
-            margin-top: 4px;
-            font-style: italic;
-        }
-
-        .info-badge {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            margin-left: 8px;
-        }
+        .detail-row.highlight .step-value { color: #667eea; font-size: 16px; }
 
         @media (max-width: 768px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
+            .form-grid { grid-template-columns: 1fr; }
+            .rate-plan-grid { grid-template-columns: 1fr; }
+            .core-results-grid { grid-template-columns: 1fr; }
+            .promo-grid { grid-template-columns: 1fr; }
+            .promo-item { grid-template-columns: auto 1fr 60px auto; gap: 6px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>💰 Expedia价格计算器</h1>
-            <p>计算不同房价计划、促销和挂牌系数下的价格与利润</p>
-        </div>
-
-        <div class="content">
-            <!-- 房价计划配置 -->
-            <div class="section">
-                <div class="section-title">📋 房价计划配置</div>
-                <div class="rate-plan-grid">
-                    <div class="rate-plan-card">
-                        <h3>Standard</h3>
-                        <input type="number" id="ratePlan_standard" value="1.0" step="0.01" oninput="calculate()">
-                        <div class="formula-hint">标准价格</div>
-                    </div>
-                    <div class="rate-plan-card">
-                        <h3>Non-refundable</h3>
-                        <input type="number" id="ratePlan_nonref" value="0.9" step="0.01" oninput="calculate()">
-                        <div class="formula-hint">不可取消</div>
-                    </div>
-                    <div class="rate-plan-card">
-                        <h3>Package</h3>
-                        <input type="number" id="ratePlan_package" value="0.9" step="0.01" oninput="calculate()">
-                        <div class="formula-hint">套餐价格</div>
-                    </div>
-                    <div class="rate-plan-card">
-                        <h3>Package Non-refundable</h3>
-                        <input type="number" id="ratePlan_package_nonref" value="0.81" step="0.01" oninput="calculate()">
-                        <div class="formula-hint">套餐+不可取消</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 核心配置（高亮） -->
-            <div class="section">
-                <div class="core-config">
-                    <div class="section-title">🎯 核心配置</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>💰 房东到手价</label>
-                            <input type="number" id="ownerPrice" value="530" step="0.01" oninput="calculate()">
-                            <div class="formula-hint">房东实际收到的金额</div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>📊 挂牌系数</label>
-                            <input type="number" id="listingCoefficient" value="1.8" step="0.01" oninput="calculate()">
-                            <div class="formula-hint">挂牌价相对于到手价的倍数</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 促销配置 -->
-            <div class="section">
-                <div class="section-title">🎁 促销配置</div>
-                
-                <!-- 叠加开关放在副标题下方 -->
-                <div class="switch-container" style="margin-bottom: 20px; background: white; border: 2px solid #e0e0e0; border-radius: 8px;">
-                    <label class="switch">
-                        <input type="checkbox" id="promoStackable" onchange="calculate()">
-                        <span class="slider"></span>
-                    </label>
-                    <span>允许促销叠加</span>
-                    <span style="margin-left: auto; font-size: 12px; color: #888;">开启后：多个促销系数相乘 | 关闭时：取最大优惠</span>
-                </div>
-                
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>会员专享</label>
-                        <select id="promo_member" onchange="calculate()">
-                            <option value="1.0">不参与 (1.0)</option>
-                            <option value="0.9">10% off (0.9)</option>
-                            <option value="0.85">15% off (0.85)</option>
-                            <option value="0.8">20% off (0.8)</option>
-                        </select>
-                        <div class="formula-hint">会员等级折扣（蓝卡/银卡/金卡）</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>移动端 (手机专享)</label>
-                        <input type="number" id="promo_mobile_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">输入10表示10% off，输入0表示不参与</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>套餐与不透明销售渠道</label>
-                        <input type="number" id="promo_package_channel_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">Flight+Hotel等打包销售优惠</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>特定地点 (地域专享)</label>
-                        <input type="number" id="promo_location_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">针对特定地区客人的优惠</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>提前预订 (早鸟计划)</label>
-                        <input type="number" id="promo_early_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">提前N天预订的优惠</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>当日优惠 (Last Minute)</label>
-                        <input type="number" id="promo_lastmin_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">当天预订的特价优惠</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>特别定制</label>
-                        <input type="number" id="promo_custom_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">自定义优惠比例</div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>参加活动</label>
-                        <input type="number" id="promo_campaign_percent" value="0" step="1" oninput="calculate()">
-                        <div class="formula-hint">平台活动优惠</div>
-                    </div>
-                </div>
-                
-                <!-- Package房价计划促销开关 -->
-                <div style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 8px; border-left: 4px solid #667eea;">
-                    <div class="switch-container" style="background: transparent; border: none;">
-                        <label class="switch">
-                            <input type="checkbox" id="packagePromoEnabled" onchange="calculate()">
-                            <span class="slider"></span>
-                        </label>
-                        <div>
-                            <strong style="color: #667eea;">Package 房价计划促销开关</strong>
-                            <div style="font-size: 12px; color: #666; margin-top: 4px;">开启后：Package 和 Package Non-refundable 可以参与促销 | 关闭时：不参与促销</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 其他设置 -->
-            <div class="section">
-                <div class="section-title">⚙️ 其他设置</div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>佣金比例</label>
-                        <select id="commissionRate" onchange="calculate()">
-                            <option value="0.15">15%</option>
-                            <option value="0.18">18%</option>
-                        </select>
-                        <div class="formula-hint">Expedia平台收取的佣金</div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>税费比例</label>
-                        <input type="text" value="16.6%" disabled>
-                        <div class="formula-hint">固定税费比例</div>
-                    </div>
-
-                    <div class="form-group">
-                        <div class="switch-container" style="margin-top: 30px;">
-                            <label class="switch">
-                                <input type="checkbox" id="transactionFeeEnabled" checked onchange="calculate()">
-                                <span class="slider"></span>
-                            </label>
-                            <span>启用扣卡交易费 (6%)</span>
-                        </div>
-                        <div class="formula-hint">客人订单价 × 0.06</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 其他设置结束 -->
-
-            <!-- 计算结果 -->
-            <div class="section">
-                <div class="section-title">📊 核心结果指标</div>
-                
-                <!-- 4个核心指标卡片 -->
-                <div class="core-results-grid">
-                    <div class="core-result-card">
-                        <div class="label">🏷️ 挂牌价</div>
-                        <div class="value" id="listingPrice">-</div>
-                    </div>
-                    <div class="core-result-card">
-                        <div class="label">💳 客人订单价</div>
-                        <div class="value" id="guestOrderPrice">-</div>
-                    </div>
-                    <div class="core-result-card">
-                        <div class="label">💵 利润</div>
-                        <div class="value" id="profit">-</div>
-                    </div>
-                    <div class="core-result-card">
-                        <div class="label">📈 Margin</div>
-                        <div class="value" id="margin">-</div>
-                    </div>
-                </div>
-
-                <!-- 不同房价计划的对比 -->
-                <div class="plan-results">
-                    <h3>📋 各房价计划下的挂牌价、客人订单价、利润、Margin</h3>
-                    <div class="plan-result-row header">
-                        <div>房价计划</div>
-                        <div>挂牌价</div>
-                        <div>客人订单价</div>
-                        <div>利润</div>
-                        <div>Margin</div>
-                    </div>
-                    <div id="planComparison"></div>
-                </div>
-            </div>
-
-            <!-- 过程指标（置灰） -->
-            <div class="section">
-                <div class="secondary-metrics">
-                    <h3>📝 过程指标（参考）</h3>
-                    <div id="secondaryMetrics"></div>
-                </div>
-            </div>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1>Expedia价格计算器 v2</h1>
+        <p>基于Expedia官方7步结算逻辑 | 支持真实订单对账验证</p>
     </div>
 
-    <script>
-        function calculate() {
-            // 获取房价计划优惠系数（注意：这里指的是房价计划本身的折扣，不是促销）
-            const ratePlans = {
-                'Standard': parseFloat(document.getElementById('ratePlan_standard').value),
-                'Non-refundable': parseFloat(document.getElementById('ratePlan_nonref').value),
-                'Package': parseFloat(document.getElementById('ratePlan_package').value),
-                'Package Non-ref': parseFloat(document.getElementById('ratePlan_package_nonref').value)
-            };
-                    
-            // 获取所有促销配置（转换为系数）
-            // 1. 会员专享（下拉框，直接获取系数）
-            const memberPromo = parseFloat(document.getElementById('promo_member').value);
-                    
-            // 2. 其他促销（百分比输入，转换为系数）
-            const mobilePercent = parseFloat(document.getElementById('promo_mobile_percent').value);
-            const packageChannelPercent = parseFloat(document.getElementById('promo_package_channel_percent').value);
-            const locationPercent = parseFloat(document.getElementById('promo_location_percent').value);
-            const earlyPercent = parseFloat(document.getElementById('promo_early_percent').value);
-            const lastminPercent = parseFloat(document.getElementById('promo_lastmin_percent').value);
-            const customPercent = parseFloat(document.getElementById('promo_custom_percent').value);
-            const campaignPercent = parseFloat(document.getElementById('promo_campaign_percent').value);
-                    
-            // 百分比转系数：输入10 → 0.9，输入0 → 1.0
-            const mobilePromo = 1 - (mobilePercent / 100);
-            const packageChannelPromo = 1 - (packageChannelPercent / 100);
-            const locationPromo = 1 - (locationPercent / 100);
-            const earlyPromo = 1 - (earlyPercent / 100);
-            const lastminPromo = 1 - (lastminPercent / 100);
-            const customPromo = 1 - (customPercent / 100);
-            const campaignPromo = 1 - (campaignPercent / 100);
-                    
-            const promos = [
-                memberPromo,
-                mobilePromo,
-                packageChannelPromo,
-                locationPromo,
-                earlyPromo,
-                lastminPromo,
-                customPromo,
-                campaignPromo
-            ];
-                    
-            const promoStackable = document.getElementById('promoStackable').checked;
-            const packagePromoEnabled = document.getElementById('packagePromoEnabled').checked;
-                        
-            // 计算通用促销系数：叠加则相乘，不叠加取最小值（最大优惠）
-            const generalPromotion = promoStackable ? 
-                promos.reduce((a, b) => a * b, 1) : 
-                Math.min(...promos);
-                    
-            const commissionRate = parseFloat(document.getElementById('commissionRate').value);
-            const ownerPrice = parseFloat(document.getElementById('ownerPrice').value);
-            const listingCoefficient = parseFloat(document.getElementById('listingCoefficient').value);
-            const transactionFeeEnabled = document.getElementById('transactionFeeEnabled').checked;
-        
-            // 固定税费比例
-            const taxRate = 0.166;
-        
-            // 1. 计算挂牌价 ⭐
-            const listingPrice = ownerPrice * listingCoefficient;
-        
-            // 为每个房价计划计算结果
-            const planResults = [];
-                        
-            for (const [planName, ratePlan] of Object.entries(ratePlans)) {
-                // Package 和 Package Non-ref 是否参与促销取决于开关状态
-                // Standard 和 Non-refundable 始终正常应用促销
-                const isPackagePlan = planName === 'Package' || planName === 'Package Non-ref';
-                
-                // 如果是Package房价计划，且开关关闭，则不参与促销
-                let promotion;
-                if (isPackagePlan && !packagePromoEnabled) {
-                    promotion = 1.0;  // 不参与促销
-                } else {
-                    promotion = generalPromotion;  // 正常应用促销
-                }
-                            
-                // 1. 计算卖价 = 挂牌价 × 房价计划系数（注意：挂牌价≠卖价）
-                const sellingPrice = listingPrice * ratePlan;
-            
-                // 2. 计算底价 = 卖价 ÷ (1 + 税费) × (1 - 佣金)
-                const basePrice = sellingPrice / (1 + taxRate) * (1 - commissionRate);
-            
-                // 3. 计算促销后底价 = 底价 × 促销系数（Package房价计划此处促销=1.0）
-                const promotionalBasePrice = basePrice * promotion;
-            
-                // 4. 计算客人订单价 ⭐ = 促销后底价 × (1 + 税费)
-                const guestOrderPrice = promotionalBasePrice * (1 + taxRate);
-            
-                // 5. 计算扣卡交易费 = 客人订单价 × 0.06（如果开启）
-                const transactionFee = transactionFeeEnabled ? guestOrderPrice * 0.06 : 0;
-            
-                // 6. 计算利润 ⭐ = 客人订单价 - 房东到手价 - 交易费（如果开启）
-                const profit = transactionFeeEnabled ? 
-                    (guestOrderPrice - ownerPrice - transactionFee) : 
-                    (guestOrderPrice - ownerPrice);
-            
-                // 7. 计算Margin ⭐ = 利润 ÷ 客人订单价 × 100%
-                const margin = (profit / guestOrderPrice) * 100;
-            
-                planResults.push({
-                    name: planName,
-                    sellingPrice,  // 卖价（挂牌价×房价计划）
-                    basePrice,     // 底价（卖价扣除税费和佣金）
-                    promotionalBasePrice,  // 促销后底价（底价×促销）
-                    guestOrderPrice,  // 客人订单价（促销后底价+税费）
-                    transactionFee,   // 交易费（客人订单价×6%）
-                    profit,           // 利润（客人订单价-房东到手价）
-                    margin,           // Margin（利润÷客人订单价）
-                    promotion: promotion,  // 实际使用的促销系数
-                    isPackagePlan: isPackagePlan  // 标记是否为Package房价计划
-                });
-            }
-        
-            // 更新核心结果（使用第一个房价计划的数据作为默认显示）
-            const defaultPlan = planResults[0];
-            document.getElementById('listingPrice').textContent = '¥' + listingPrice.toFixed(2);
-            document.getElementById('guestOrderPrice').textContent = '¥' + defaultPlan.guestOrderPrice.toFixed(2);
-            document.getElementById('profit').textContent = '¥' + defaultPlan.profit.toFixed(2);
-            document.getElementById('margin').textContent = defaultPlan.margin.toFixed(2) + '%';
-        
-            // 设置颜色
-            updateColor(defaultPlan.profit, defaultPlan.margin);
-        
-            // 更新房价计划对比表格（使用"挂牌价"）
-            updatePlanComparison(planResults, listingPrice, packagePromoEnabled);
-        
-            // 更新过程指标（使用第一个房价计划的数据）
-            updateSecondaryMetrics(defaultPlan);
-        }
-
-        function updateColor(profit, margin) {
-            const profitElement = document.getElementById('profit');
-            const marginElement = document.getElementById('margin');
-            
-            if (margin >= 20) {
-                marginElement.style.color = '#4caf50';
-                profitElement.style.color = '#4caf50';
-            } else if (margin >= 10) {
-                marginElement.style.color = '#ff9800';
-                profitElement.style.color = '#ff9800';
-            } else if (margin >= 0) {
-                marginElement.style.color = '#ffc107';
-                profitElement.style.color = '#ffc107';
-            } else {
-                marginElement.style.color = '#f44336';
-                profitElement.style.color = '#f44336';
-            }
-        }
-
-        function updatePlanComparison(planResults, listingPrice, packagePromoEnabled) {
-            const container = document.getElementById('planComparison');
-            let html = '';
-            
-            planResults.forEach(plan => {
-                const profitColor = plan.profit >= 0 ? '#4caf50' : '#f44336';
-                const marginColor = plan.margin >= 0 ? '#4caf50' : '#f44336';
-                
-                // 标记不参与促销的房价计划
-                const promoBadge = (plan.isPackagePlan && !packagePromoEnabled) ? 
-                    '<span style="font-size: 11px; color: #ff6b6b; display: block;">(不参与促销)</span>' : 
-                    '<span style="font-size: 11px; color: #4caf50; display: block;">(参与促销)</span>';
-                
-                html += `
-                    <div class="plan-result-row">
-                        <div class="plan-name">${plan.name}${promoBadge}</div>
-                        <div class="metric">¥${listingPrice.toFixed(2)}</div>
-                        <div class="metric">¥${plan.guestOrderPrice.toFixed(2)}</div>
-                        <div class="metric profit" style="color: ${profitColor}">¥${plan.profit.toFixed(2)}</div>
-                        <div class="metric margin" style="color: ${marginColor}">${plan.margin.toFixed(2)}%</div>
+    <div class="content">
+        <!-- 核心配置 -->
+        <div class="section">
+            <div class="core-config">
+                <div class="section-title">核心配置</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>房东到手价</label>
+                        <input type="number" id="hostPayout" value="530" step="1" oninput="calculate()">
+                        <div class="formula-hint">途家价或携程价（合作房东看具体情况 × 0.9 / 0.92 / 0.95）</div>
                     </div>
-                `;
-            });
-            
-            container.innerHTML = html;
+                    <div class="form-group">
+                        <label>挂牌系数</label>
+                        <input type="number" id="markupFactor" value="1.8" step="0.01" oninput="calculate()">
+                        <div class="formula-hint">含税卖价 = 到手价 × 系数</div>
+                    </div>
+                    <div class="form-group">
+                        <label>挂牌价（含税）</label>
+                        <div id="sellingPriceDisplay" class="calculated-output">-</div>
+                        <div class="formula-hint">自动计算 = 房东到手价 × 挂牌系数</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 房价计划 -->
+        <div class="section">
+            <div class="section-title">房价计划（点击切换查看明细）</div>
+            <div class="rate-plan-grid">
+                <div class="rate-plan-card active" onclick="selectRatePlan('standard')" id="card_standard">
+                    <h3>Standard (S)</h3>
+                    <div class="discount-badge">默认 0% off</div>
+                    <div class="discount-input-row">
+                        <input type="number" id="rate_discount_standard" value="0" min="0" max="100" step="1" onclick="event.stopPropagation()" oninput="calculate()">
+                        <span>% off</span>
+                    </div>
+                </div>
+                <div class="rate-plan-card" onclick="selectRatePlan('non-ref')" id="card_non-ref">
+                    <h3>Non-refundable (S)</h3>
+                    <div class="discount-badge">默认 10% off</div>
+                    <div class="discount-input-row">
+                        <input type="number" id="rate_discount_non-ref" value="10" min="0" max="100" step="1" onclick="event.stopPropagation()" oninput="calculate()">
+                        <span>% off</span>
+                    </div>
+                </div>
+                <div class="rate-plan-card" onclick="selectRatePlan('std-pkg')" id="card_std-pkg">
+                    <h3>Standard (Package)</h3>
+                    <div class="discount-badge">默认 10% off</div>
+                    <div class="discount-input-row">
+                        <input type="number" id="rate_discount_std-pkg" value="10" min="0" max="100" step="1" onclick="event.stopPropagation()" oninput="calculate()">
+                        <span>% off</span>
+                    </div>
+                </div>
+                <div class="rate-plan-card" onclick="selectRatePlan('non-ref-pkg')" id="card_non-ref-pkg">
+                    <h3>Non-ref (Package)</h3>
+                    <div class="discount-badge">默认 20% off</div>
+                    <div class="discount-input-row">
+                        <input type="number" id="rate_discount_non-ref-pkg" value="20" min="0" max="100" step="1" onclick="event.stopPropagation()" oninput="calculate()">
+                        <span>% off</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 促销配置 -->
+        <div class="section">
+            <div class="section-title">促销配置</div>
+            <div style="display:flex; gap:15px; margin-bottom:15px; flex-wrap:wrap;">
+                <div class="switch-container">
+                    <div>
+                        <span style="font-size:14px;">促销叠加规则</span>
+                        <div style="font-size:11px;color:#888;">会员专享可与一个最优其他促销叠加；除会员专享外，其他促销互斥只取最大</div>
+                    </div>
+                </div>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="packagePromoEnabled" onchange="calculate()">
+                        <span class="slider"></span>
+                    </label>
+                    <div>
+                        <span style="font-size:14px;">Package参与促销</span>
+                        <div style="font-size:11px;color:#888;">关闭时Package计划不享受促销</div>
+                    </div>
+                </div>
+            </div>
+            <div id="promoList"></div>
+        </div>
+
+        <!-- 费率设置 -->
+        <div class="section">
+            <div class="section-title">费率设置</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>税率 (%)</label>
+                    <input type="text" id="taxRateDisplay" value="16.6%" disabled>
+                    <div class="formula-hint">固定税率，仅展示</div>
+                </div>
+                <div class="form-group">
+                    <label>佣金率 (%)</label>
+                    <select id="commissionRate" onchange="calculate()">
+                        <option value="15">15%</option>
+                        <option value="18">18%</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>加速器 (%)</label>
+                    <input type="number" id="acceleratorRate" value="0" step="0.5" oninput="calculate()">
+                    <div class="formula-hint">0=不启用，额外曝光佣金</div>
+                </div>
+                <div class="form-group">
+                    <div class="switch-container" style="margin-top:22px;">
+                        <label class="switch">
+                            <input type="checkbox" id="transactionFeeEnabled" checked onchange="calculate()">
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-size:14px;">扣卡交易费(6%)</span>
+                    </div>
+                    <div class="formula-hint">客人实付价 × 6%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 核心结果 -->
+        <div class="section">
+            <div class="section-title">核心结果</div>
+            <div class="plan-results">
+                <h3>各房价计划对比</h3>
+                <div class="plan-result-row header-row">
+                    <div>房价计划</div>
+                    <div style="text-align:center">客人实付</div>
+                    <div style="text-align:center">酒店总收入</div>
+                    <div style="text-align:center">净利润</div>
+                    <div style="text-align:center">Margin</div>
+                </div>
+                <div id="planComparison"></div>
+            </div>
+        </div>
+
+        <!-- 7步明细 -->
+        <div class="section">
+            <details class="detail-section">
+                <summary>Expedia官方结算明细（7步对账）<span>点击展开/收起，当前展示：<b id="detailPlanName" style="color:#667eea;">Standard (S)</b> | 总折扣率：<b id="detailDiscountRate" style="color:#667eea;">0%</b></span></summary>
+                <div id="detailBreakdown" style="margin-top: 15px;"></div>
+            </details>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== 促销定义 =====
+const PROMOTION_GROUPS = [
+    {
+        title: '折扣：常用',
+        items: [
+            { id: 'member', name: '会员专享', defaultRate: 0, type: 'discount' },
+            { id: 'mobile', name: '移动端', defaultRate: 0, type: 'discount' },
+            { id: 'location', name: '特定地点', defaultRate: 0, type: 'discount' }
+        ]
+    },
+    {
+        title: '折扣：其他',
+        items: [
+            { id: 'package_channel', name: '套餐与不公开销售渠道', defaultRate: 0, type: 'discount' },
+            { id: 'early_booking', name: '提前预订', defaultRate: 0, type: 'discount' },
+            { id: 'last_minute', name: '当日优惠', defaultRate: 0, type: 'discount' },
+            { id: 'custom', name: '特别定制', defaultRate: 0, type: 'discount' }
+        ]
+    },
+    {
+        title: '活动',
+        items: [
+            { id: 'campaign', name: '参加活动', defaultRate: 0, type: 'campaign' }
+        ]
+    },
+    {
+        title: '增值项目',
+        items: [
+            { id: 'value_add', name: '增值项目促销', defaultRate: 0, type: 'value_add' }
+        ]
+    }
+];
+const PROMOTIONS = PROMOTION_GROUPS.flatMap(group => group.items);
+
+// 房价计划定义
+const RATE_PLANS = {
+    'standard': { name: 'Standard (S)' },
+    'non-ref': { name: 'Non-refundable (S)' },
+    'std-pkg': { name: 'Standard (Package)' },
+    'non-ref-pkg': { name: 'Non-ref (Package)' }
+};
+
+function getRatePlanDiscount(planKey) {
+    const input = document.getElementById('rate_discount_' + planKey);
+    const discountPercent = input ? (parseFloat(input.value) || 0) : 0;
+    return Math.max(0, Math.min(discountPercent, 100)) / 100;
+}
+
+let selectedRatePlan = 'standard';
+
+// ===== 初始化促销列表 =====
+function initPromoList() {
+    const container = document.getElementById('promoList');
+    let html = '';
+    PROMOTION_GROUPS.forEach(group => {
+        html += `<div class="promo-category"><div class="promo-category-title">${group.title}</div><div class="promo-grid">`;
+        group.items.forEach(p => {
+            html += `
+            <div class="promo-item">
+                <label class="switch">
+                    <input type="checkbox" id="promo_active_${p.id}" onchange="calculate()">
+                    <span class="slider"></span>
+                </label>
+                <span class="promo-name">${p.name}</span>
+                <input type="number" id="promo_rate_${p.id}" value="${p.defaultRate}" step="1" min="0" max="100" oninput="calculate()" placeholder="%">
+                <span style="font-size:12px;color:#888;">%</span>
+            </div>`;
+        });
+        html += `</div></div>`;
+    });
+    container.innerHTML = html;
+}
+
+// ===== 房价计划切换 =====
+function selectRatePlan(plan) {
+    selectedRatePlan = plan;
+    document.querySelectorAll('.rate-plan-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('card_' + plan).classList.add('active');
+    calculate();
+}
+
+// ===== 核心计算 =====
+function calculate() {
+    const hostPayout = parseFloat(document.getElementById('hostPayout').value) || 0;
+    const markupFactor = parseFloat(document.getElementById('markupFactor').value) || 0;
+    const taxRate = 0.166;
+    const commissionRate = parseFloat(document.getElementById('commissionRate').value) / 100;
+    const acceleratorRate = parseFloat(document.getElementById('acceleratorRate').value) / 100;
+    const extraPersonFee = 0;
+    const packagePromoEnabled = document.getElementById('packagePromoEnabled').checked;
+    const transactionFeeEnabled = document.getElementById('transactionFeeEnabled').checked;
+
+    // 定价层
+    const baseSellingPrice = hostPayout * markupFactor;
+    document.getElementById('sellingPriceDisplay').textContent = '¥' + baseSellingPrice.toFixed(2);
+
+    // 获取已激活促销，并按类型分组
+    const activePromos = [];
+    PROMOTIONS.forEach(p => {
+        const isActive = document.getElementById('promo_active_' + p.id).checked;
+        const rate = parseFloat(document.getElementById('promo_rate_' + p.id).value) || 0;
+        if (isActive && rate > 0) {
+            activePromos.push({ ...p, rate: Math.max(0, Math.min(rate, 100)) / 100 });
+        }
+    });
+
+    // 计算促销折扣率（不含房价计划本身的折扣）
+    // 当前最终版规则：
+    // 1. 会员专享可以与其他促销叠加
+    // 2. 除会员专享外，其他促销之间互斥，只取折扣最大的一个
+    const memberPromo = activePromos.find(p => p.id === 'member');
+    const memberRate = memberPromo ? memberPromo.rate : 0;
+    const otherPromoRates = activePromos
+        .filter(p => p.id !== 'member')
+        .map(p => p.rate);
+    const bestOtherPromoRate = otherPromoRates.length > 0 ? Math.max(...otherPromoRates) : 0;
+    const promoDiscountRate = Math.min(memberRate + bestOtherPromoRate, 1.0);
+
+    // 为每个房价计划计算
+    const results = {};
+    for (const [planKey, planInfo] of Object.entries(RATE_PLANS)) {
+        const isPackagePlan = (planKey === 'std-pkg' || planKey === 'non-ref-pkg');
+
+        // Package计划是否参与促销
+        let planPromoRate = promoDiscountRate;
+        if (isPackagePlan && !packagePromoEnabled) {
+            planPromoRate = 0;
         }
 
-        function updateSecondaryMetrics(plan) {
-            const container = document.getElementById('secondaryMetrics');
-            const transactionFeeEnabled = document.getElementById('transactionFeeEnabled').checked;
-            
-            container.innerHTML = `
-                <div class="secondary-metric-row">
-                    <span>底价</span>
-                    <span>¥${plan.basePrice.toFixed(2)}</span>
-                </div>
-                <div class="secondary-metric-row">
-                    <span>促销后底价</span>
-                    <span>¥${plan.promotionalBasePrice.toFixed(2)}</span>
-                </div>
-                <div class="secondary-metric-row">
-                    <span>扣卡交易费</span>
-                    <span>${transactionFeeEnabled ? '¥' + plan.transactionFee.toFixed(2) : '¥0.00 (已关闭)'}</span>
-                </div>
-            `;
-        }
+        // 总折扣率 = 房价计划折扣 + 促销折扣（加法逻辑，非折上折）
+        const rpDiscount = getRatePlanDiscount(planKey);
+        let totalDiscountRate;
+        totalDiscountRate = rpDiscount + planPromoRate;
+        totalDiscountRate = Math.max(0, Math.min(totalDiscountRate, 1.0));
 
-        // 页面加载时执行一次计算
-        window.onload = calculate;
-    </script>
+        // ===== Expedia 7步结算 =====
+        // Step1: 不含税房价
+        const baseRoomRate = baseSellingPrice / (1 + taxRate);
+        // Step2: 折扣金额
+        const discountAmount = baseRoomRate * totalDiscountRate;
+        // 折后净价
+        const netAfterDiscount = baseRoomRate * (1 - totalDiscountRate);
+        // Step3: 加速器
+        const acceleratorAmount = netAfterDiscount * acceleratorRate;
+        // Step4: Expedia佣金
+        const expediaRetained = netAfterDiscount * commissionRate;
+        // Step5: 小计
+        const subtotal = baseRoomRate - discountAmount - acceleratorAmount - expediaRetained;
+        // Step6: 酒店承担税费
+        const hotelTax = subtotal * taxRate;
+        // Step7: 酒店总收入
+        const totalRevenue = subtotal + hotelTax;
+
+        // 衍生
+        const guestPaidPrice = baseSellingPrice * (1 - totalDiscountRate);
+        const transactionFee = transactionFeeEnabled ? guestPaidPrice * 0.06 : 0;
+        const netProfit = totalRevenue - hostPayout - transactionFee;
+        const margin = guestPaidPrice > 0 ? (netProfit / guestPaidPrice) * 100 : 0;
+
+        results[planKey] = {
+            planName: planInfo.name, isPackagePlan, rpDiscount, planPromoRate,
+            totalDiscountRate, baseRoomRate, discountAmount, netAfterDiscount,
+            acceleratorAmount, expediaRetained, subtotal, hotelTax, totalRevenue,
+            guestPaidPrice, transactionFee, netProfit, margin
+        };
+    }
+
+    // 更新核心结果
+    const cur = results[selectedRatePlan];
+
+    // 更新对比表
+    updatePlanComparison(results);
+    // 更新明细
+    updateDetail(cur, baseSellingPrice, taxRate, commissionRate, acceleratorRate);
+}
+
+function updatePlanComparison(results) {
+    let html = '';
+    for (const [key, r] of Object.entries(results)) {
+        const color = r.netProfit >= 0 ? '#4caf50' : '#f44336';
+        const border = key === selectedRatePlan ? 'border:2px solid #667eea;' : '';
+        html += `
+        <div class="plan-result-row" style="${border}" onclick="selectRatePlan('${key}')">
+            <div class="plan-name">${r.planName}</div>
+            <div class="metric">¥${r.guestPaidPrice.toFixed(2)}</div>
+            <div class="metric">¥${r.totalRevenue.toFixed(2)}</div>
+            <div class="metric" style="color:${color}">¥${r.netProfit.toFixed(2)}</div>
+            <div class="metric" style="color:${color}">${r.margin.toFixed(1)}%</div>
+        </div>`;
+    }
+    document.getElementById('planComparison').innerHTML = html;
+}
+
+function updateDetail(r, baseSellingPrice, taxRate, commissionRate, acceleratorRate) {
+    document.getElementById('detailPlanName').textContent = r.planName;
+    document.getElementById('detailDiscountRate').textContent = (r.totalDiscountRate * 100).toFixed(1) + '%';
+    const t = (taxRate * 100).toFixed(1);
+    const c = (commissionRate * 100).toFixed(1);
+    const a = (acceleratorRate * 100).toFixed(1);
+
+    document.getElementById('detailBreakdown').innerHTML = `
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 1: 不含税房价</div>
+                <div class="step-formula">= 含税卖价 ÷ (1+${t}%) = ${baseSellingPrice.toFixed(2)} ÷ ${(1+taxRate).toFixed(4)}</div>
+            </div>
+            <div class="step-value">¥${r.baseRoomRate.toFixed(2)}</div>
+        </div>
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 2: 折扣金额</div>
+                <div class="step-formula">= 不含税房价 × 总折扣${(r.totalDiscountRate*100).toFixed(1)}% = ${r.baseRoomRate.toFixed(2)} × ${r.totalDiscountRate.toFixed(4)}</div>
+            </div>
+            <div class="step-value" style="color:#f44336">-¥${r.discountAmount.toFixed(2)}</div>
+        </div>
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 3: 加速器金额</div>
+                <div class="step-formula">= 折后净价 × ${a}% = ${r.netAfterDiscount.toFixed(2)} × ${acceleratorRate.toFixed(4)}</div>
+            </div>
+            <div class="step-value" style="color:#f44336">-¥${r.acceleratorAmount.toFixed(2)}</div>
+        </div>
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 4: Expedia保留（佣金${c}%）</div>
+                <div class="step-formula">= 折后净价×${c}% = ${r.netAfterDiscount.toFixed(2)}×${commissionRate.toFixed(4)}</div>
+            </div>
+            <div class="step-value" style="color:#f44336">-¥${r.expediaRetained.toFixed(2)}</div>
+        </div>
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 5: 小计</div>
+                <div class="step-formula">= 不含税房价 - 折扣 - 加速器 - 佣金</div>
+            </div>
+            <div class="step-value">¥${r.subtotal.toFixed(2)}</div>
+        </div>
+        <div class="detail-row">
+            <div>
+                <div class="step-label">Step 6: 税费（酒店承担）</div>
+                <div class="step-formula">= 小计×${t}% = ${r.subtotal.toFixed(2)}×${taxRate.toFixed(4)}</div>
+            </div>
+            <div class="step-value" style="color:#4caf50">+¥${r.hotelTax.toFixed(2)}</div>
+        </div>
+        <div class="detail-row highlight">
+            <div>
+                <div class="step-label"><strong>Step 7: 酒店总收入</strong></div>
+                <div class="step-formula">= 小计 + 税费 = ${r.subtotal.toFixed(2)} + ${r.hotelTax.toFixed(2)}</div>
+            </div>
+            <div class="step-value">¥${r.totalRevenue.toFixed(2)}</div>
+        </div>
+        ${r.transactionFee > 0 ? `
+        <div class="detail-row" style="margin-top:10px;border-top:2px dashed #ddd;padding-top:10px;">
+            <div>
+                <div class="step-label">扣卡交易费</div>
+                <div class="step-formula">= 客人实付×6% = ${r.guestPaidPrice.toFixed(2)} × 0.06</div>
+            </div>
+            <div class="step-value" style="color:#f44336">-¥${r.transactionFee.toFixed(2)}</div>
+        </div>` : ''}
+        <div class="detail-row highlight" style="margin-top:10px;">
+            <div>
+                <div class="step-label"><strong>最终净利润</strong></div>
+                <div class="step-formula">= 酒店总收入 - 房东到手价(${document.getElementById('hostPayout').value})${r.transactionFee > 0 ? ' - 交易费' : ''}</div>
+            </div>
+            <div class="step-value" style="color:${r.netProfit >= 0 ? '#4caf50' : '#f44336'}">¥${r.netProfit.toFixed(2)}</div>
+        </div>
+    `;
+}
+
+// ===== 初始化 =====
+window.onload = function() {
+    initPromoList();
+    calculate();
+};
+</script>
 </body>
 </html>
